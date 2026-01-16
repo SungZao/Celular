@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Celular de Amaryth</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+</head>
+<body>
+  
+
+
+
+<div id="introFade"></div>
+  <div class="phone" role="application" aria-label="Mockup de celular">
+    <div class="screen" id="screen">
+      <div class="header">
+        <div class="avatar" aria-hidden></div>
+        <div class="title">
+          <div class="name"></div>
+          <div class="status" id="statuss">Online</div>
+        </div>
+      </div>
+
+      <div class="chat" id="chat">
+        <div class="messages" id="messages">
+          
+          
+        </div>
+        <input id="resposta" placeholder="Digite uma mensagem..." autocomplete="off"></input>
+      </div>
+
+      
+<audio id="notifSound" src="notif.mp3" preload="auto"></audio>
+      
+    </div>
+  </div>
+
+  <script>
+
+    (function(){
+      const screen = document.getElementById('screen');
+      const chat = document.getElementById('chat');
+
+      let isPointerDown = false;
+      let isDragging = false;
+      let startY = 0;
+      let startScroll = 0;
+      const DRAG_THRESHOLD = 6; 
+
+      screen.addEventListener('pointerdown', (e) => {
+
+        if (e.button && e.button !== 0) return;
+        isPointerDown = true;
+        isDragging = false;
+        startY = e.clientY;
+        startScroll = chat.scrollTop;
+        screen.setPointerCapture(e.pointerId);
+      });
+
+      screen.addEventListener('pointermove', (e) => {
+        if (!isPointerDown) return;
+        const dy = e.clientY - startY;
+        if (!isDragging && Math.abs(dy) > DRAG_THRESHOLD) {
+
+          isDragging = true;
+
+          document.body.style.userSelect = 'none';
+        }
+        if (isDragging) {
+          e.preventDefault();
+          chat.scrollTop = startScroll - dy;
+        }
+      });
+
+      screen.addEventListener('pointerup', (e) => {
+        if (isPointerDown && !isDragging) {
+
+          const ce = findContentEditableAncestor(e.target);
+          if (ce) {
+            ce.focus();
+            placeCaretAtEnd(ce);
+          }
+        }
+        isPointerDown = false;
+        isDragging = false;
+        document.body.style.userSelect = '';
+        try { screen.releasePointerCapture(e.pointerId); } catch(_){}
+      });
+
+
+      chat.addEventListener('wheel', (e) => {
+
+        e.stopPropagation();
+      }, {passive:false});
+
+
+      function findContentEditableAncestor(node){
+        while(node && node !== screen){
+          if (node.nodeType === 1 && node.getAttribute && node.getAttribute('contenteditable') === 'true') return node;
+          node = node.parentNode;
+        }
+        return null;
+      }
+
+      function placeCaretAtEnd(el){
+        if (!el) return;
+        const range = document.createRange();
+        const sel = window.getSelection();
+        range.selectNodeContents(el);
+        range.collapse(false);
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+
+
+      document.addEventListener('focusin', (e)=>{
+        if (e.target && e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true'){
+          placeCaretAtEnd(e.target);
+        }
+      });
+
+
+      window.addEventListener('load', ()=>{
+        chat.scrollTop = chat.scrollHeight;
+      });
+
+
+      document.addEventListener('keydown', (e)=>{
+        if (e.key === 'Enter'){
+          const active = document.activeElement;
+          if (active && active.getAttribute && active.getAttribute('contenteditable') === 'true'){
+
+            e.preventDefault();
+            const newMsg = document.createElement('div');
+            newMsg.className = 'msg out';
+            newMsg.setAttribute('contenteditable','true');
+            newMsg.textContent = 'Nova mensagem...';
+            document.getElementById('messages').appendChild(newMsg);
+            newMsg.focus();
+            placeCaretAtEnd(newMsg);
+            chat.scrollTop = chat.scrollHeight;
+          }
+        }
+      });
+
+    })();
+  </script>
+
+
+
+<script>
+
+  var config = {
+    apiKey: "AIzaSyDrCrv9lKt-QOOzTcgQdWQV9C-aBx3qyfE",
+    authDomain: "zukko-682d3.firebaseapp.com",
+    projectId: "zukko-682d3",
+    storageBucket: "zukko-682d3.firebasestorage.app",
+    messagingSenderId: "717440313428",
+    appId: "1:717440313428:web:43c3ea397ceedf7d4f25c1"
+  };
+  firebase.initializeApp(config);
+  const db = firebase.firestore();
+</script>
+<script src="index.js"></script>
+
+
+
+
+</body>
+</html>

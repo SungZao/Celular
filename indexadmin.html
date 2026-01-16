@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Celular de Amaryth</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+</head>
+<body>
+
+<div id="introFade"></div>
+  <div class="phone" role="application" aria-label="Mockup de celular">
+    <div class="screen" id="screen">
+      <div class="header">
+        <div class="avatar" aria-hidden></div>
+        <div class="title">
+          <div class="name"></div>
+          <div class="status" id="statuss">Online</div>
+        </div>
+      </div>
+
+      <div class="chat" id="chat">
+        <div class="messages" id="messages">
+          
+          
+        </div>
+        <input id="resposta" placeholder="Digite uma mensagem..." autocomplete="off"></input>
+      </div>
+
+      
+
+      
+    </div>
+  </div>
+
+  <button onclick="apagarTodasMensagens()" style="position: absolute; top: 30%; left: 10%;">
+  APAGAR TODAS AS MENSAGENS
+</button>
+
+<button onclick="toggleOnline() " style="position: absolute; top: 50%; left: 10%;">Alternar Online / Offline</button>
+<button onclick="mudarNomeContato()" style="position: absolute; top: 70%; left: 10%;">
+  Mudar nome do contato
+</button>
+
+
+  <script>
+    // Drag-to-scroll implementation que convive com contenteditable
+    (function(){
+      const screen = document.getElementById('screen');
+      const chat = document.getElementById('chat');
+
+      let isPointerDown = false;
+      let isDragging = false;
+      let startY = 0;
+      let startScroll = 0;
+      const DRAG_THRESHOLD = 6; // pixels para considerar arrasto
+
+      screen.addEventListener('pointerdown', (e) => {
+        // só iniciar se botão primário
+        if (e.button && e.button !== 0) return;
+        isPointerDown = true;
+        isDragging = false;
+        startY = e.clientY;
+        startScroll = chat.scrollTop;
+        screen.setPointerCapture(e.pointerId);
+      });
+
+      screen.addEventListener('pointermove', (e) => {
+        if (!isPointerDown) return;
+        const dy = e.clientY - startY;
+        if (!isDragging && Math.abs(dy) > DRAG_THRESHOLD) {
+          // iniciar arrasto
+          isDragging = true;
+          // evita seleção de texto enquanto arrasta
+          document.body.style.userSelect = 'none';
+        }
+        if (isDragging) {
+          e.preventDefault();
+          chat.scrollTop = startScroll - dy;
+        }
+      });
+
+      screen.addEventListener('pointerup', (e) => {
+        if (isPointerDown && !isDragging) {
+          // clique curto: se o alvo é contenteditable, foca para edição
+          const ce = findContentEditableAncestor(e.target);
+          if (ce) {
+            ce.focus();
+            // mover caret para o fim
+            placeCaretAtEnd(ce);
+          }
+        }
+        isPointerDown = false;
+        isDragging = false;
+        document.body.style.userSelect = '';
+        try { screen.releasePointerCapture(e.pointerId); } catch(_){}
+      });
+
+      // Scroll com roda do mouse só quando cursor dentro da área de chat
+      chat.addEventListener('wheel', (e) => {
+        // normal behavior is fine, but prevent page scroll
+        e.stopPropagation();
+      }, {passive:false});
+
+      // Helpers
+      function findContentEditableAncestor(node){
+        while(node && node !== screen){
+          if (node.nodeType === 1 && node.getAttribute && node.getAttribute('contenteditable') === 'true') return node;
+          node = node.parentNode;
+        }
+        return null;
+      }
+
+      function placeCaretAtEnd(el){
+        if (!el) return;
+        const range = document.createRange();
+        const sel = window.getSelection();
+        range.selectNodeContents(el);
+        range.collapse(false);
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+
+      // pequenas melhorias: ao focar contenteditable com Tab ou click, garantir caret
+      document.addEventListener('focusin', (e)=>{
+        if (e.target && e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true'){
+          placeCaretAtEnd(e.target);
+        }
+      });
+
+      // Make the chat start scrolled to the bottom (like most messengers)
+      window.addEventListener('load', ()=>{
+        chat.scrollTop = chat.scrollHeight;
+      });
+
+      // Optional: criar nova bolha com Enter quando focado no último .msg
+      document.addEventListener('keydown', (e)=>{
+        if (e.key === 'Enter'){
+          const active = document.activeElement;
+          if (active && active.getAttribute && active.getAttribute('contenteditable') === 'true'){
+            // insere nova mensagem abaixo
+            e.preventDefault();
+            const newMsg = document.createElement('div');
+            newMsg.className = 'msg out';
+            newMsg.setAttribute('contenteditable','true');
+            newMsg.textContent = 'Nova mensagem...';
+            document.getElementById('messages').appendChild(newMsg);
+            newMsg.focus();
+            placeCaretAtEnd(newMsg);
+            chat.scrollTop = chat.scrollHeight;
+          }
+        }
+      });
+
+    })();
+  </script>
+
+
+
+<script>
+  // Initialize Firebase
+  var config = {
+    apiKey: "AIzaSyDrCrv9lKt-QOOzTcgQdWQV9C-aBx3qyfE",
+    authDomain: "zukko-682d3.firebaseapp.com",
+    projectId: "zukko-682d3",
+    storageBucket: "zukko-682d3.firebasestorage.app",
+    messagingSenderId: "717440313428",
+    appId: "1:717440313428:web:43c3ea397ceedf7d4f25c1"
+  };
+  firebase.initializeApp(config);
+  const db = firebase.firestore();
+</script>
+<script src="index.js"></script>
+
+
+
+
+</body>
+</html>

@@ -1,0 +1,144 @@
+
+
+const input = document.getElementById('resposta');
+const messagesDiv = document.getElementById('messages');
+
+const isAdmin = window.location.pathname.includes('indexadmin.html');
+const MESSAGE_TYPE = isAdmin ? 'in' : 'out';
+
+
+const notifSound = new Audio('notif.mp3');
+notifSound.volume = 0.3;
+
+let primeiraCarga = true;
+
+// ENVIO DE MENSAGEM
+input.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && input.value.trim() !== '') {
+    e.preventDefault();
+
+    db.collection('messages').add({
+      text: input.value,
+      type: MESSAGE_TYPE,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    input.value = '';
+  }
+});
+
+
+db.collection('messages')
+  .orderBy('createdAt')
+  .onSnapshot(snapshot => {
+
+
+    if (primeiraCarga) {
+      messagesDiv.innerHTML = '';
+      snapshot.forEach(doc => renderMensagem(doc));
+      primeiraCarga = false;
+      scrollFinal();
+      return;
+    }
+
+    snapshot.docChanges().forEach(change => {
+      if (change.type === 'added') {
+        renderMensagem(change.doc);
+
+
+        const data = change.doc.data();
+        if (data.type !== MESSAGE_TYPE) {
+          notifSound.play().catch(() => {});
+        }
+
+        scrollFinal();
+      }
+    });
+  });
+
+
+function renderMensagem(doc) {
+  const data = doc.data();
+
+  const msg = document.createElement('div');
+  msg.classList.add('msg', data.type);
+  msg.textContent = data.text;
+
+  messagesDiv.appendChild(msg);
+}
+
+
+function scrollFinal() {
+  const chat = document.getElementById('chat');
+  chat.scrollTop = chat.scrollHeight;
+}
+
+
+function apagarTodasMensagens() {
+  if (!confirm('Tem certeza que deseja apagar TODAS as mensagens?')) return;
+
+  db.collection('messages').get().then(snapshot => {
+    const batch = db.batch();
+    snapshot.forEach(doc => batch.delete(doc.ref));
+    return batch.commit();
+  })
+  .then(() => {
+
+  })
+  .catch(err => {
+    console.error('Erro ao apagar mensagens:', err);
+  });
+}
+
+
+const statusEl = document.getElementById('statuss');
+
+
+
+function toggleOnline() {
+  const statusRef = db.collection('system').doc('status');
+
+  statusRef.get().then(doc => {
+    const atual = doc.exists ? doc.data().online : false;
+
+    statusRef.set({
+      online: !atual
+    });
+  });
+}
+
+db.collection('system')
+  .doc('status')
+  .onSnapshot(doc => {
+    if (!doc.exists) return;
+
+    if (doc.data().online) {
+      statusEl.textContent = 'Online';
+      statusEl.style.color = '#25D366';
+    } else {
+      statusEl.textContent = 'Offline';
+      statusEl.style.color = '#aaa';
+    }
+  });
+
+  const nameEl = document.querySelector('.title .name');
+
+db.collection('system')
+  .doc('profile')
+  .onSnapshot(doc => {
+    if (!doc.exists) return;
+
+    nameEl.textContent = doc.data().name;
+  });
+
+  function mudarNomeContato() {
+  const novoNome = prompt('Digite o novo nome do contato:');
+  if (!novoNome || !novoNome.trim()) return;
+
+  db.collection('system')
+    .doc('profile')
+    .set({
+      name: novoNome.trim()
+    }, { merge: true });
+}
+
