@@ -148,7 +148,7 @@ const pins = document.querySelectorAll('.pin');
 const unlockBtn = document.getElementById('unlockBtn');
 const lockHint = document.getElementById('lockHint');
 
-const SENHA_CORRETA = '3333';
+const SENHA_CORRETA = '7492';
 let errouUmaVez = false;
 
 lockscreen.addEventListener('click', () => {
