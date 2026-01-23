@@ -148,7 +148,27 @@ const pins = document.querySelectorAll('.pin');
 const unlockBtn = document.getElementById('unlockBtn');
 const lockHint = document.getElementById('lockHint');
 
-const SENHA_CORRETA = '7492';
+let SENHA_CORRETA = null;
+
+db.collection('system')
+  .doc('password')
+  .onSnapshot(doc => {
+    if (!doc.exists) {
+      console.error('Documento password NÃO existe');
+      return;
+    }
+
+    SENHA_CORRETA = doc.data().senha;
+  });
+
+
+
+
+
+
+
+
+
 let errouUmaVez = false;
 
 lockscreen.addEventListener('click', () => {
@@ -172,6 +192,8 @@ pinInput.addEventListener('input', () => {
 
 // tentar desbloquear
 function tentarUnlock() {
+
+
   if (pinInput.value === SENHA_CORRETA) {
     lockscreen.style.animation = 'fadeOut 0.6s ease forwards';
     setTimeout(() => {
