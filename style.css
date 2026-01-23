@@ -146,6 +146,7 @@ inset: 0;
 background: #000;
 z-index: 9999;
 animation: fadeOut 2.4s ease forwards;
+pointer-events: none;
 }
 
 @keyframes fadeOut {
@@ -169,3 +170,78 @@ button{
     width: 200px;
     text-align: center;
 }
+
+#lockscreen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg,#071414 0%, #03110e 100%);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  border-radius: 22px;
+}
+
+.lock-title {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.pin-boxes {
+  display: flex;
+  gap: 12px;
+}
+
+.pin {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 2px solid #9aa4ad;
+}
+
+.pin.filled {
+  background: #25D366;
+  border-color: #25D366;
+}
+
+.lock-hint {
+  font-size: 14px;
+  color: #aaa;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.lock-hint.show {
+  opacity: 1;
+}
+
+#unlockBtn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #25D366;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+#pinInput {
+  position: absolute;
+  opacity: 0;
+pointer-events: none;
+}
+
+#lockscreen.error {
+  animation: shake 0.3s;
+}
+
+@keyframes shake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  50% { transform: translateX(8px); }
+  75% { transform: translateX(-8px); }
+  100% { transform: translateX(0); }
+}
+

@@ -16,6 +16,30 @@
 <div id="introFade"></div>
   <div class="phone" role="application" aria-label="Mockup de celular">
     <div class="screen" id="screen">
+
+
+      <div id="lockscreen">
+  <div class="lock-title">Login</div>
+
+  <div class="pin-boxes">
+    <div class="pin"></div>
+    <div class="pin"></div>
+    <div class="pin"></div>
+    <div class="pin"></div>
+  </div>
+
+  <div class="lock-hint" id="lockHint">
+    Dica: teste teste
+  </div>
+
+  <button id="unlockBtn">➜</button>
+
+  <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" />
+</div>
+
+
+
+
       <div class="header">
         <div class="avatar" aria-hidden></div>
         <div class="title">
@@ -52,13 +76,20 @@
 
       screen.addEventListener('pointerdown', (e) => {
 
-        if (e.button && e.button !== 0) return;
-        isPointerDown = true;
-        isDragging = false;
-        startY = e.clientY;
-        startScroll = chat.scrollTop;
-        screen.setPointerCapture(e.pointerId);
-      });
+
+  if (e.target.closest('#lockscreen')) {
+    return;
+  }
+
+  if (e.button && e.button !== 0) return;
+
+  isPointerDown = true;
+  isDragging = false;
+  startY = e.clientY;
+  startScroll = chat.scrollTop;
+  screen.setPointerCapture(e.pointerId);
+});
+
 
       screen.addEventListener('pointermove', (e) => {
         if (!isPointerDown) return;

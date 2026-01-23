@@ -142,3 +142,72 @@ db.collection('system')
     }, { merge: true });
 }
 
+const lockscreen = document.getElementById('lockscreen');
+const pinInput = document.getElementById('pinInput');
+const pins = document.querySelectorAll('.pin');
+const unlockBtn = document.getElementById('unlockBtn');
+const lockHint = document.getElementById('lockHint');
+
+const SENHA_CORRETA = '3333';
+let errouUmaVez = false;
+
+lockscreen.addEventListener('click', () => {
+  pinInput.focus();
+});
+
+
+// foca automaticamente
+window.addEventListener('load', () => {
+  pinInput.focus();
+});
+
+// atualiza bolinhas
+pinInput.addEventListener('input', () => {
+  const val = pinInput.value;
+
+  pins.forEach((p, i) => {
+    p.classList.toggle('filled', i < val.length);
+  });
+});
+
+// tentar desbloquear
+function tentarUnlock() {
+  if (pinInput.value === SENHA_CORRETA) {
+    lockscreen.style.animation = 'fadeOut 0.6s ease forwards';
+    setTimeout(() => {
+      lockscreen.remove();
+    }, 600);
+  } else {
+    pinInput.value = '';
+    pins.forEach(p => p.classList.remove('filled'));
+
+    if (!errouUmaVez) {
+      lockHint.classList.add('show');
+      errouUmaVez = true;
+    }
+
+    lockscreen.animate([
+      { transform: 'translateX(0)' },
+      { transform: 'translateX(-10px)' },
+      { transform: 'translateX(10px)' },
+      { transform: 'translateX(0)' }
+    ], { duration: 300 });
+  }
+}
+
+unlockBtn.addEventListener('click', () => {
+  tentarUnlock();
+});
+
+
+
+document.addEventListener('keydown', (e) => {
+  if (!lockscreen || !document.body.contains(lockscreen)) return;
+
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    tentarUnlock();
+  }
+});
+
+
